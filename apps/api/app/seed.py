@@ -82,4 +82,6 @@ if __name__ == "__main__":
         seed_database(session)
         from app.phase2_seed import import_phase2
         import_phase2(session)
+        from app.phase3_seed import import_phase3
+        import_phase3(session)
         print(f"Seed ready: {session.scalar(select(func.count()).select_from(FinancialFact))} financial facts")

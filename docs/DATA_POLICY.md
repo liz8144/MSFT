@@ -89,7 +89,58 @@ Azure growth and commercial productivity cloud growth are taken from management'
 
 Research conclusions remain explicitly pending. Phase 2 does not generate analyst conclusions, forecasts, trading signals or AI research answers.
 
-## Presentation and Language
+## Phase 3 — Segment and Growth Driver Policy
+
+### Classification and Historical Versions
+
+Microsoft changed its segment composition beginning in FY2025, bringing the commercial Microsoft 365 components together in Productivity and Business Processes. Comparable charts use this composition for all FY2024–FY2026 values. FY2024 comes from the FY2026 comparative table, while FY2023 recast data in the FY2025 report provides the matching FY2024 growth baseline. Source checks were performed on 2026-12-11.
+
+The original FY2024 composition remains in a separate archive. For example, original FY2024 Productivity and Business Processes revenue of 77,728 differs from recast revenue of 106,820 USD millions. The change reflects classification, not extra consolidated revenue. Original FY2024 segment cost of revenue and operating expenses are not separately disclosed as absolute amounts and remain unavailable; rounded MD&A changes are not used to reconstruct them.
+
+The Phase 3 manifest preserves 84 segment observations and both MD&A/Note 18 corroborating locations, twelve original-basis unavailable observations and twelve historical revenue/operating-income reconciliation groups. The database reuses all six original FY2026 segment facts and adds 78 historical/cost/expense records, giving 84 segment facts and 144 segment evidence records. Original records, prior seeds and source documents remain unchanged.
+
+Revenue, cost of revenue, operating expenses and operating income follow Microsoft's segment allocation policies. They are labelled `SEGMENT_DISCLOSURE`, rather than automatically labelled as standalone GAAP accounts. For each disclosed period/basis, revenue and operating income sum to consolidated totals; where all costs are disclosed, revenue minus cost of revenue minus operating expenses equals operating income.
+
+### Segment Formulas
+
+All formulas execute in the backend using Decimal inputs, compatible monetary units, matching dates and a single segment composition. Missing same-basis inputs do not fall back to another composition.
+
+| Metric | Formula | Unit |
+| --- | --- | --- |
+| Operating margin | `segment operating income / segment revenue × 100` | Percent |
+| Gross profit | `segment revenue − segment cost of revenue` | USD millions |
+| Gross margin | `(segment revenue − segment cost of revenue) / segment revenue × 100` | Percent |
+| Operating expense ratio | `segment operating expenses / segment revenue × 100` | Percent |
+| Revenue / cost / expense / operating income growth | `(current amount / same-basis prior amount − 1) × 100` | Percent |
+| Revenue less cost growth | `revenue growth − cost of revenue growth` | Percentage points |
+| Revenue share | `segment revenue / consolidated revenue × 100` | Percent |
+| Revenue growth amount | `current segment revenue − same-basis prior segment revenue` | USD millions |
+| Contribution to revenue growth | `segment revenue change / prior consolidated revenue × 100` | Percentage points |
+| Share of revenue increase | `segment revenue change / consolidated revenue change × 100` | Percent |
+
+The three percentage-point contributions sum to consolidated revenue growth; shares of the increase sum to 100%. Negative contributions are retained. Non-positive denominators and missing or incompatible inputs produce unavailable results. Shares are calculated only when the consolidated revenue increase is positive. No amount is inferred from a growth percentage.
+
+### Product Scope and Absolute Amounts
+
+Eight nominal annual growth disclosures are retained: Azure and other cloud services, commercial productivity cloud, LinkedIn, Dynamics 365, Xbox/Gaming, Xbox content/services, Xbox hardware and search advertising excluding traffic acquisition costs. These are rounded company-reported rates, not analyst-calculated organic or constant-currency growth.
+
+Exact product revenue is shown only for matching LinkedIn and Xbox/Gaming disclosures from Note 18. Broad Server products and cloud services revenue is not substituted for Azure; Microsoft 365 Commercial products/cloud services revenue is not substituted for Microsoft 365 Commercial cloud; Dynamics products/cloud services is not substituted for Dynamics 365; and total Xbox revenue is not substituted for content-only or hardware-only revenue. Exact amounts for those narrower scopes remain unavailable. Shareholder-letter revenue thresholds are not converted into exact values.
+
+FY2024 Office 365 Commercial and later Microsoft 365 Commercial cloud have different scopes and are explicitly labelled. Gaming becomes XBOX in FY2026. Product growth includes acquisition and other effects described by management; it is not an organic growth series. The original passages and year-specific definitions remain inspectable.
+
+### Research Evidence and Review Status
+
+The manifest contains 116 business disclosures: 24 annual product growth observations, 16 product revenue observations including historical versions/supporting FY2023 amounts, and 76 management passages including the composition explanation. The categories are:
+
+- **Reported Fact:** a directly disclosed numeric observation, with unit, fiscal year, source and scope.
+- **Management Explanation:** attributed MD&A text associated with relevant measures, with the original passage and location. Attribution does not establish an independently verified causal conclusion.
+- **Analyst Interpretation:** a researcher's inference. No researcher-reviewed interpretation is published in Phase 3. Unreviewed interpretations are excluded from public analysis responses.
+
+Deterministic calculated metrics are labelled as calculations from reported facts. They are not presented as analyst interpretations. FY2024 original-composition commentary is labelled as historical context; the FY2025 recast explanation is linked alongside comparable FY2024 metrics, so old-scope management explanations are not silently applied to recast movements.
+
+The Source Inspector shows supporting MD&A separately from numeric input facts, including document checksums and download links. Business CSV exports preserve classification basis, source fact types and linked management evidence IDs in addition to raw amounts, units, formulas and original provenance.
+
+## Presentation and Language Standards
 
 Displayed percentages use one decimal place, multiples use two decimal places, and monetary amounts retain million-dollar precision. APIs and CSV exports preserve unformatted calculation results, units, formulas and source references. Reported facts, company non-GAAP disclosures, operational disclosures and calculated metrics are labelled separately; mixed API bundles have mixed-unit/accounting metadata.
 

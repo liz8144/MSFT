@@ -14,14 +14,18 @@ export function calculationMetrics(rows: Calculation[]): Metric[] {
   return [...groups.values()];
 }
 
-export function exportMetricsCsv(metrics: Metric[], years: number[], name: string) {
+export function exportMetricsCsv(metrics: Metric[], years: number[], name: string, businessEvidence = false) {
   const columns = ["metric","kind","fiscal_year","period_start","period_end","value","reported_value","normalization","unit","currency","yoy_percent","formula","source_urls","source_locations","source_versions","input_fact_ids","unavailable_reason"];
+  if (businessEvidence) columns.push("classification_basis","source_fact_types","evidence_type","management_evidence_ids");
   const rows = metrics.flatMap(metric => metric.values.filter(value => years.includes(value.fiscal_year)).map(value => {
     const sources = value.source ? [value.source] : value.inputs;
     return [metric.label,metric.kind,value.fiscal_year,value.period_start,value.period_end,value.value ?? "",value.source?.reported_value??"",value.source?.normalization??"",metric.unit,metric.unit==="USD_millions"?"USD":"not_applicable",
       value.yoy_percent ?? "",metric.formula ?? "",sources.map(source=>source.url).join("; "),
       sources.map(source=>source.evidence_location ?? source.location).join("; "),sources.map(source=>source.version).join("; "),
-      sources.map(source=>source.fact_id).join("; "),value.unavailable_reason ?? ""];
+      sources.map(source=>source.fact_id).join("; "),value.unavailable_reason ?? "",
+      ...(businessEvidence ? [Array.from(new Set(sources.map(source=>source.classification_basis).filter(Boolean))).join("; "),
+        sources.map(source=>source.fact_type).join("; "),metric.kind==="reported"?"Reported Fact":"Calculated from reported facts",
+        metric.research_evidence?.filter(evidence=>evidence.fiscal_year===value.fiscal_year).map(evidence=>evidence.id).join("; ")??""] : [])];
   }));
   const csv = [columns,...rows].map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));

@@ -96,3 +96,39 @@ def annual_growth(current: Input, previous: Input) -> Decimal | None:
     if current.period_type == previous.period_type == "instant":
         return growth(Input(current.value, current.unit, current.currency, "duration", current.period_start, current.period_end), Input(previous.value, previous.unit, previous.currency, "duration", previous.period_start, previous.period_end))
     return growth(current, previous)
+
+
+def difference(left: Input, right: Input) -> Input:
+    """Subtract same-period monetary inputs, retaining their reporting metadata."""
+    compatible(left, right)
+    if left.unit != "USD_millions":
+        raise ValueError("Difference requires monetary inputs")
+    value = None if left.value is None or right.value is None else left.value - right.value
+    return Input(value, left.unit, left.currency, left.period_type, left.period_start, left.period_end)
+
+
+def revenue_change(current: Input, previous: Input) -> Input:
+    """A signed annual amount change; missing baselines remain unavailable."""
+    if current.unit != "USD_millions":
+        raise ValueError("Revenue change requires monetary inputs")
+    growth(current, previous)  # Validate matching units and consecutive fiscal endpoints.
+    value = None if current.value is None or previous.value is None else current.value - previous.value
+    return Input(value, current.unit, current.currency, current.period_type, current.period_start, current.period_end)
+
+
+def growth_contribution(current: Input, previous: Input, company_previous: Input) -> Decimal | None:
+    """Segment revenue change divided by prior consolidated revenue, in percentage points."""
+    change = revenue_change(current, previous)
+    compatible(previous, company_previous)
+    if change.value is None or company_previous.value is None or company_previous.value <= 0:
+        return None
+    return change.value / company_previous.value * 100
+
+
+def growth_spread(revenue: Input, prior_revenue: Input, cost: Input, prior_cost: Input) -> Decimal | None:
+    if revenue.unit != "USD_millions":
+        raise ValueError("Segment growth spread requires monetary inputs")
+    compatible(revenue, cost)
+    compatible(prior_revenue, prior_cost)
+    revenue_rate, cost_rate = growth(revenue, prior_revenue), growth(cost, prior_cost)
+    return None if revenue_rate is None or cost_rate is None else revenue_rate - cost_rate

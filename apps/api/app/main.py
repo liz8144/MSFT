@@ -9,6 +9,8 @@ from app.database import Base, make_engine, make_session_factory
 from app.routers.financials import router
 from app.seed import seed_database
 from app.phase2_seed import import_phase2
+from app.phase3_seed import import_phase3
+from app.routers.business import router as business_router
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -20,11 +22,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
         with app.state.session_factory() as session:
             seed_database(session)
             import_phase2(session)
+            import_phase3(session)
         yield
         engine.dispose()
 
-    app = FastAPI(title="MSFT Insight API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="MSFT Insight API", version="0.3.0", lifespan=lifespan)
     app.include_router(router)
+    app.include_router(business_router)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException):

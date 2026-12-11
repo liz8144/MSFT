@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.models import Company, MetricDefinition
 from app.schemas import Calculation, CompanyOut, Meta, Metric, Response, Source, Statement
 from app.services.financials import CALCULATIONS, available_years, calculated_metrics, calculated_metric_details, statement
+from app.services.business import business_metric
 
 router = APIRouter(prefix="/api")
 
@@ -35,7 +36,7 @@ Year = Annotated[int | None, Query(ge=1900, le=2200)]
 
 @router.get("/health")
 def health():
-    return {"data": {"status": "ok"}, "meta": {"phase": 2}}
+    return {"data": {"status": "ok"}, "meta": {"phase": 3}}
 
 
 @router.get("/company", response_model=Response[CompanyOut])
@@ -96,10 +97,15 @@ def source_document(filing_id: str, session: DB):
 
 
 def get_metric(session: Session, metric_id: str, fiscal_year: int | None) -> Metric:
+    if metric_id.startswith(("segment.", "driver.")):
+        try:
+            return business_metric(session, metric_id, selected_years(session, fiscal_year))
+        except KeyError:
+            raise HTTPException(404, {"code": "METRIC_NOT_FOUND", "message": "Business metric is not available"})
     if metric_id in CALCULATIONS:
         return calculated_metric_details(session,metric_id,selected_years(session,fiscal_year))
     definition = session.get(MetricDefinition, metric_id)
-    if not definition:
+    if not definition or definition.statement == "Segment Disclosures":
         raise HTTPException(404, {"code": "METRIC_NOT_FOUND", "message": "Metric is not available"})
     return statement(session, definition.statement, selected_years(session, fiscal_year), metric_id).metrics[0]
 
@@ -108,9 +114,12 @@ def metric_meta(data: Metric) -> Meta:
     sources=[value.source for value in data.values if value.source]
     standard="calculated from verified facts" if data.kind=="calculated" else ", ".join(sorted({source.accounting_standard for source in sources})) or "unavailable"
     periods=sorted({"instant" if value.period_start==value.period_end else "duration" for value in data.values})
+    business = data.id.startswith(("segment.", "driver."))
     return Meta(status="available" if any(value.value is not None for value in data.values) else "unavailable",
                 unit=data.unit,currency="USD" if data.unit=="USD_millions" else "not_applicable",
-                accounting_standard=standard,period_type=", ".join(periods))
+                accounting_standard=standard,period_type=", ".join(periods),
+                dataset_version="phase3-v1" if business else "phase2-v1",
+                presentation="Business disclosure scope and classification are specified per input; original and recast bases remain separate" if business else Meta().presentation)
 
 
 @router.get("/metrics/{metric_id}", response_model=Response[Metric])
@@ -122,5 +131,5 @@ def metric(metric_id: str, session: DB, fiscal_year: Year = None):
 @router.get("/metrics/{metric_id}/sources", response_model=Response[list[Source]])
 def metric_sources(metric_id: str, session: DB, fiscal_year: Year = None):
     data = get_metric(session, metric_id, fiscal_year)
-    sources = [value.source for value in data.values if value.source] if data.kind == "reported" else list({source.fact_id:source for value in data.values for source in value.inputs}.values())
+    sources = [value.source for value in data.values if value.source] if data.kind == "reported" else list({(source.fact_type,source.fact_id):source for value in data.values for source in value.inputs}.values())
     return Response(data=sources,meta=metric_meta(data))

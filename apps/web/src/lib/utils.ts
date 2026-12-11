@@ -15,5 +15,6 @@ export function metricFormat(value: number | null, unit: string) {
   if (value === null) return "Unavailable";
   if (unit === "percent") return percent(value);
   if (unit === "multiple") return `${value.toFixed(2)}×`;
+  if (unit === "percentage_points") return `${value.toFixed(2)} pp`;
   return money(value);
 }

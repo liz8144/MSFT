@@ -39,11 +39,30 @@ The company endpoint keeps the selectable dashboard years at FY2024–FY2026. FY
 
 ## Frontend
 
-The App Router root layout retains the company header, navigation and fiscal period context. `/` now redirects to `/overview`. Overview, Income Statement, Balance Sheet, Cash Flow, Financial Ratios and Earnings Quality are implemented; the six later-stage modules retain the shared placeholder state.
+The App Router root layout retains the company header, navigation and fiscal period context. `/` now redirects to `/overview`. Overview, Income Statement, Balance Sheet, Cash Flow, Financial Ratios and Earnings Quality are implemented. Phase 3 adds Business Analysis; the five remaining modules retain the shared placeholder state.
 
 New pages reuse the existing shadcn/ui-style Card/Button/Badge/Sheet components, design tokens and financial styling. Shared components provide metric tables, ECharts with bar/line switching, source inspection and CSV export. The existing Income Statement remains available and benefits from the extended Source Inspector.
 
 Charts display units, fiscal years, report sources, tooltips, legend toggles and accessible data. Clicking a data point or metric opens evidence. Financial tables scroll within their own container on mobile; the navigation collapses into the existing drawer.
+
+## Phase 3 — Business Analysis
+
+`app.business_ingestion` reuses the existing signed-cell parser and DOCX reader. It reads both MD&A and Note 18 segment tables, verifies their agreement and disclosed totals, and writes the separate deterministic `data/msft_phase3.json` manifest. It also extracts typed product growth disclosures, matching exact product revenues and attributable MD&A passages.
+
+`import_phase3` reuses `business_segments`, `segment_facts`, registered filings, metric definitions and `data_imports`. It adds two tables without changing existing schemas:
+
+- `segment_evidence`: raw amounts/cells, source passages, locators, verification dates and classification basis for segment facts. The original six FY2026 segment records receive evidence rather than duplicate records.
+- `business_disclosures`: typed numeric product disclosures or source-attributed management text, with scope, period, units, review status and source filing. Unreviewed analyst text is not published by the analysis service.
+
+Current-composition segment records retain the existing segment IDs. Separate FY2024-original segment identities prevent accidental comparisons across the composition change. The service selects the latest filing within one basis; raw metric history also exposes original versions explicitly. Missing original costs/expenses are unavailable, never reconstructed.
+
+`app.services.business` reuses the existing company repository and Decimal calculation functions, with annual amount change, same-period differences, growth spread and revenue contribution helpers. Sources identify whether an input is a company fact, segment fact or numeric business disclosure, avoiding ID collisions between tables. Company financial facts and evidence are not updated by Phase 3.
+
+`/api/business-analysis` returns comparable metrics, archived originals, drivers and management evidence. Segment detail and driver endpoints use the same service. Existing `/api/metrics/{id}` and source endpoints accept namespaced segment/driver identifiers, so the existing Source Inspector can display formulas, versions and evidence without a separate inspection system.
+
+The explicit `/business-analysis` route contains four functional views and uses the existing fiscal context, UI primitives, metric table, Source Inspector, ECharts and CSV exporter. Optional stacked bars and percentage-point units extend the shared chart without changing existing defaults. The frontend selects/labels facts and formats backend values; it performs no segment financial arithmetic.
+
+The five unimplemented modules remain placeholders. The scope excludes DCF, AI Agent, authentication, multi-company support and research publication workflows.
 
 ## Configuration and Scope
 

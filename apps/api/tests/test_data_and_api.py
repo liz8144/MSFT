@@ -124,8 +124,8 @@ def test_company_periods_are_database_backed(client):
 
 def test_segment_totals_reconcile_without_exposing_unbuilt_ui(client):
     with client.app.state.session_factory() as session:
-        assert session.scalar(select(func.sum(SegmentFact.value)).where(SegmentFact.metric_id == "revenue")) == Decimal(331839)
-        assert session.scalar(select(func.sum(SegmentFact.value)).where(SegmentFact.metric_id == "operating_income")) == Decimal(155237)
+        assert session.scalar(select(func.sum(SegmentFact.value)).where(SegmentFact.metric_id == "revenue", SegmentFact.source_filing_id == ACTIVE_FILING_ID)) == Decimal(331839)
+        assert session.scalar(select(func.sum(SegmentFact.value)).where(SegmentFact.metric_id == "operating_income", SegmentFact.source_filing_id == ACTIVE_FILING_ID)) == Decimal(155237)
 
 
 def test_seed_is_idempotent_and_refuses_silent_overwrite(client, tmp_path):

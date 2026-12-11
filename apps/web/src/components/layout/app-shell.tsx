@@ -31,7 +31,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </Link>;
       })}
     </nav>
-    <div className="mt-auto px-6 pb-6 pt-10"><div className="rounded-lg border border-slate-200 bg-slate-50 p-4"><div className="flex items-center gap-2 text-sm font-medium text-primary"><ShieldCheck className="size-4" /> Evidence first</div><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Financial facts linked to original company disclosures.</p></div><div className="mt-5 flex items-center justify-between text-xs text-slate-400"><span>Financial Intelligence</span><span>v0.2</span></div></div>
+    <div className="mt-auto px-6 pb-6 pt-10"><div className="rounded-lg border border-slate-200 bg-slate-50 p-4"><div className="flex items-center gap-2 text-sm font-medium text-primary"><ShieldCheck className="size-4" /> Evidence first</div><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Financial facts linked to original company disclosures.</p></div><div className="mt-5 flex items-center justify-between text-xs text-slate-400"><span>Research platform</span><span>v0.3</span></div></div>
   </div>;
 }
 

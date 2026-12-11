@@ -22,7 +22,7 @@ class Response(BaseModel, Generic[T]):
 
 
 class Source(BaseModel):
-    fact_id: int
+    fact_id: int | str
     metric_id: str
     fiscal_year: int
     period_start: str
@@ -49,6 +49,8 @@ class Source(BaseModel):
     evidence_location: str | None = None
     excerpt: str | None = None
     note: str | None = None
+    fact_type: str = "financial"
+    classification_basis: str | None = None
 
 
 class PeriodValue(BaseModel):
@@ -60,12 +62,36 @@ class PeriodValue(BaseModel):
     yoy_unavailable_reason: str | None
     percent_of_revenue: float | None
     source: Source | None
-    yoy_input_fact_ids: list[int]
+    yoy_input_fact_ids: list[int | str]
     revenue_input_fact_id: int | None
     inputs: list[Source] = Field(default_factory=list)
     versions: list[Source] = Field(default_factory=list)
     unavailable_reason: str | None = None
     notes: str | None = None
+
+
+class DocumentSource(BaseModel):
+    filing_id: str
+    title: str
+    url: str
+    version: str
+    location: str
+    document_sha256: str
+    local_document_url: str
+    verified_at: str
+
+
+class ResearchEvidence(BaseModel):
+    id: str
+    segment_key: str
+    fiscal_year: int
+    title: str
+    text: str
+    evidence_type: Literal["reported_fact", "management_explanation", "analyst_interpretation"]
+    review_status: str
+    classification_basis: str
+    comparability_note: str
+    source: DocumentSource
 
 
 class Metric(BaseModel):
@@ -78,6 +104,7 @@ class Metric(BaseModel):
     formula: str | None = None
     category: str | None = None
     values: list[PeriodValue]
+    research_evidence: list[ResearchEvidence] = Field(default_factory=list)
 
 
 class Statement(BaseModel):

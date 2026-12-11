@@ -1,4 +1,4 @@
-.PHONY: setup dev-api dev-web test typecheck build seed extract
+.PHONY: setup dev-api dev-web test typecheck build seed extract extract-business
 
 setup:
 	python3 -m venv .venv
@@ -26,3 +26,6 @@ seed:
 
 extract:
 	cd apps/api && ../../.venv/bin/python -m app.ingestion
+
+extract-business:
+	cd apps/api && ../../.venv/bin/python -m app.business_ingestion

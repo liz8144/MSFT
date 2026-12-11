@@ -115,3 +115,47 @@ class FactEvidence(Base):
     raw_cells: Mapped[str]
     excerpt: Mapped[str]
     note: Mapped[str]
+
+
+class SegmentEvidence(Base):
+    __tablename__ = "segment_evidence"
+    __table_args__ = (UniqueConstraint("fact_id", "filing_id", "location"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fact_id: Mapped[int] = mapped_column(ForeignKey("segment_facts.id"))
+    filing_id: Mapped[str] = mapped_column(ForeignKey("filings.id"))
+    classification_basis: Mapped[str]
+    reported_value: Mapped[Decimal] = mapped_column(Numeric(24, 6))
+    location: Mapped[str]
+    raw_cells: Mapped[str]
+    excerpt: Mapped[str]
+    note: Mapped[str]
+    verification_status: Mapped[str]
+    verified_at: Mapped[date]
+
+
+class BusinessDisclosure(Base):
+    __tablename__ = "business_disclosures"
+    __table_args__ = (
+        CheckConstraint("evidence_type IN ('reported_fact', 'management_explanation', 'analyst_interpretation')"),
+        CheckConstraint("measure IN ('growth_rate', 'absolute_amount', 'narrative')"),
+    )
+    id: Mapped[str] = mapped_column(primary_key=True)
+    segment_key: Mapped[str]
+    fiscal_year: Mapped[int]
+    source_filing_id: Mapped[str] = mapped_column(ForeignKey("filings.id"))
+    evidence_type: Mapped[str]
+    review_status: Mapped[str]
+    reviewed_by: Mapped[str | None]
+    title: Mapped[str]
+    text: Mapped[str]
+    source_location: Mapped[str]
+    classification_basis: Mapped[str]
+    topics: Mapped[str]
+    value: Mapped[Decimal | None] = mapped_column(Numeric(24, 6))
+    reported_value: Mapped[Decimal | None] = mapped_column(Numeric(24, 6))
+    unit: Mapped[str]
+    currency: Mapped[str]
+    driver_id: Mapped[str | None]
+    measure: Mapped[str]
+    note: Mapped[str]
+    verified_at: Mapped[date]

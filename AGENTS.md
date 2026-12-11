@@ -10,4 +10,4 @@ Preserve authoritative source identifiers, original quotations, and historical p
 
 Use `docs/PRODUCT_REQUIREMENTS.md` as the primary product requirements document. Use `README.md` for local setup and `docs/DATA_POLICY.md` for financial data conventions.
 
-The current implementation covers Phase 1 — Project Foundation and Phase 2 — Financial Intelligence Dashboard. Treat descriptions of later phases as planned requirements; implement them only when requested by the user.
+The current implementation covers Phase 1 — Project Foundation, Phase 2 — Financial Intelligence Dashboard, and Phase 3 — Business Analysis & Growth Drivers. Phase 3 implements Business Analysis only. Treat other modules and later phases as planned requirements; implement them only when requested by the user.
